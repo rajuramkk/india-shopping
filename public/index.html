@@ -1,1 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#111827">
+  <title>India Shopping | Shop Everything</title>
+  <link rel="preconnect" href="https://images.unsplash.com">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div class="announcement">✨ Great deals every day · Free delivery on orders above ₹499</div>
+  <header class="site-header">
+    <a class="brand" href="/" aria-label="India Shopping home"><span class="brand-mark">IS</span><span>India<span class="brand-accent">Shopping</span><small>YOUR EVERYDAY MARKETPLACE</small></span></a>
+    <form id="searchForm" class="search-box"><span>⌕</span><input id="search" type="search" placeholder="Search for products, brands and more"><button type="submit">Search</button></form>
+    <div class="header-actions">
+      <button id="accountBtn" class="header-action"><span class="action-icon">♙</span><span><small>Hello, sign in</small><b>Account</b></span></button>
+      <button id="cartBtn" class="header-action cart-action"><span class="action-icon">🛒<i id="cartCount">0</i></span><span><small>Your</small><b>Cart</b></span></button>
+      <select id="language" aria-label="Choose language"><option value="en">EN</option><option value="hi">हिंदी</option></select>
+    </div>
+  </header>
+  <nav class="category-nav"><div id="categories" class="category-nav-inner"></div></nav>
 
+  <main class="page-wrap">
+    <section class="hero">
+      <div class="hero-copy">
+        <span class="eyebrow">THE BIG INDIAN SHOPPING FEST</span>
+        <h1>Everything you love.<br><em>All in one place.</em></h1>
+        <p>Discover everyday essentials, fresh styles and smart gadgets at prices you'll love.</p>
+        <a class="hero-cta" href="#featured">Explore collection <span>→</span></a>
+        <div class="hero-proof"><span>★ ★ ★ ★ ★</span> Loved by shoppers across India</div>
+      </div>
+      <div class="hero-visual">
+        <img src="https://images.unsplash.com/photo-1607082349566-187342175e2f?auto=format&fit=crop&w=1000&q=85" alt="Shopping bags and gifts" onerror="this.style.display='none'">
+        <div class="floating-deal"><b>UP TO</b><strong>50%</strong><span>OFF</span></div>
+      </div>
+    </section>
+
+    <section class="trust-row">
+      <div><span>🚚</span><p><b>Fast Delivery</b><small>Across India</small></p></div>
+      <div><span>🔒</span><p><b>Secure Payments</b><small>Safe checkout</small></p></div>
+      <div><span>↩️</span><p><b>Easy Shopping</b><small>Simple order process</small></p></div>
+      <div><span>💬</span><p><b>Customer Support</b><small>We're here to help</small></p></div>
+    </section>
+
+    <section class="section-block">
+      <div class="section-heading"><div><span class="eyebrow">FIND YOUR FAVOURITES</span><h2>Shop by category</h2></div><span class="section-note">A little something for everyone</span></div>
+      <div id="categoryTiles" class="category-grid"></div>
+    </section>
+
+    <section class="deal-banner">
+      <div><span class="eyebrow">LIMITED-TIME OFFERS</span><h2>Big savings. Better choices.</h2><p>Find great value across your favourite categories.</p><a href="#featured">Shop deals →</a></div>
+      <div class="deal-art"><span>SALE</span><b>50<small>% OFF</small></b></div>
+    </section>
+
+    <section id="featured" class="section-block products-section">
+      <div class="section-heading"><div><span class="eyebrow">HANDPICKED FOR YOU</span><h2>Featured products</h2></div><button id="allProducts" class="text-button">View all products →</button></div>
+      <div class="filter-row"><span id="resultCount">Loading products…</span><select id="sortProducts" aria-label="Sort products"><option value="featured">Recommended</option><option value="price-low">Price: Low to High</option><option value="price-high">Price: High to Low</option><option value="name">Name: A to Z</option></select></div>
+      <div id="products" class="product-grid"><div class="loading-card">Loading your store…</div></div>
+    </section>
+
+    <section class="wide-promo">
+      <div><span class="eyebrow">MAKE EVERY DAY BETTER</span><h2>Good products.<br>Great everyday prices.</h2><p>From useful essentials to little treats, find more reasons to smile.</p><a href="#featured">Start shopping →</a></div>
+      <img src="https://images.unsplash.com/photo-1555529669-e69e7aa0ba9a?auto=format&fit=crop&w=900&q=80" alt="Shopping and lifestyle collection" onerror="this.style.display='none'">
+    </section>
+    <section class="newsletter">
+      <div><span class="eyebrow">STAY IN THE LOOP</span><h2>Offers worth opening.</h2><p>Get updates on new arrivals and special deals.</p></div>
+      <form id="newsletter"><input type="email" placeholder="Your email address" required><button type="submit">Subscribe →</button></form>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-main"><div><a class="brand footer-brand" href="/"><span class="brand-mark">IS</span><span>India<span class="brand-accent">Shopping</span><small>YOUR EVERYDAY MARKETPLACE</small></span></a><p>Bringing your everyday favourites together in one simple shopping destination.</p></div>
+      <div><b>Explore</b><a href="#featured">All products</a><a href="#featured">Featured products</a><a href="#categories">Categories</a></div>
+      <div><b>Customer care</b><a href="mailto:support@indiashopping.example">Contact support</a><a href="#">Shipping information</a><a href="#">Returns & refunds</a></div>
+      <div><b>We accept</b><p>UPI · Debit/Credit Cards<br>Net Banking · Cash on Delivery</p><small>Online payment availability depends on store payment setup.</small></div>
+    </div><div class="footer-bottom">© <span id="year"></span> India Shopping. All rights reserved. <span>Made for shoppers in India 🇮🇳</span></div>
+  </footer>
+
+  <div id="modal" class="modal hidden" role="dialog" aria-modal="true"><div class="modal-card"><button class="close" id="closeModal" aria-label="Close">×</button><div id="modalContent"></div></div></div>
+  <div id="toast" class="toast" role="status"></div>
+  <script src="/app.js"></script>
+</body>
+  </html>
