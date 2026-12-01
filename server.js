@@ -176,7 +176,7 @@ app.post("/api/admin/products",admin,(req,res)=>{
  const p=req.body;
  if(!p.name||Number(p.price)<0)return res.status(400).json({error:"Product name and valid price are required"});
  const r=db.prepare("INSERT INTO products(name,description,category_id,price,mrp,stock,image,buy_url,featured,active) VALUES(?,?,?,?,?,?,?,?,1)")
- .run(p.name,p.description||"",p.category_id||null,Number(p.price),Number(p.mrp)||Number(p.price),Number(p.stock)||0,p.image||"",p.featured?1:0);
+ .run(p.name,p.description||"",p.category_id||null,Number(p.price),Number(p.mrp)||Number(p.price),Number(p.stock)||0,p.image||"",p.buy_url||"",p.featured?1:0);
  res.json({id:r.lastInsertRowid});
 });
 app.put("/api/admin/products/:id",admin,(req,res)=>{
