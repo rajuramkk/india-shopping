@@ -13,8 +13,40 @@ function show(html){$("#modalContent").innerHTML=html;$("#modal").classList.remo
 function accountModal(){show(`<h2>My Account / मेरा खाता</h2><div class="tabs"><button onclick="loginForm()">Login</button> <button onclick="registerForm()">Create account</button> ${config.user?.role==="admin"?'<button onclick="adminPanel()">Admin Panel</button>':""} ${config.user?'<button onclick="myOrders()">My Orders</button><button onclick="logout()">Logout</button>':""}</div><div id="accountContent">${config.user?`<p>Welcome, ${esc(config.user.name)}</p>`:"<p>Please login or create an account.</p>"}</div>`)}
 function loginForm(){$("#accountContent").innerHTML=`<h3>Login</h3><label>Email</label><input id="em" type="email"><label>Password</label><input id="pw" type="password"><button class="primary" onclick="login()">Login</button>`}
 function registerForm(){$("#accountContent").innerHTML=`<h3>Create account</h3><label>Name</label><input id="rn"><label>Email</label><input id="re" type="email"><label>Phone</label><input id="rp"><label>Password (8+ characters)</label><input id="rpass" type="password"><button class="primary" onclick="register()">Register</button>`}
-async function login(){try{config=await api("/api/login",{method:"POST",body:JSON.stringify({email:$("#em").value,password:$("#pw").value})});toast("Logged in");accountModal()}catch(e){toast(e.message)}}
-async function register(){try{config=await api("/api/register",{method:"POST",body:JSON.stringify({name:$("#rn").value,email:$("#re").value,phone:$("#rp").value,password:$("#rpass").value})});toast("Account created");accountModal()}catch(e){toast(e.message)}}
+async function login(){
+  try{
+    const d=await api("/api/login",{
+      method:"POST",
+      body:JSON.stringify({
+        email:$("#em").value,
+        password:$("#pw").value
+      })
+    });
+    config={...config,user:d.user};
+    toast("Logged in");
+    accountModal();
+  }catch(e){
+    toast(e.message);
+  }
+}
+async function register(){
+  try{
+    const d=await api("/api/register",{
+      method:"POST",
+      body:JSON.stringify({
+        name:$("#rn").value,
+        email:$("#re").value,
+        phone:$("#rp").value,
+        password:$("#rpass").value
+      })
+    });
+    config={...config,user:d.user};
+    toast("Account created");
+    accountModal();
+  }catch(e){
+    toast(e.message);
+  }
+}
 async function logout(){await api("/api/logout",{method:"POST"});config.user=null;accountModal();toast("Logged out")}
 function addCart(id){const p=products.find(x=>x.id===id);if(!p)return;const old=cart.find(x=>x.id===id);if(old)old.quantity++;else cart.push({id,quantity:1});saveCart();toast("Added to cart")}
 function cartModal(){const lines=cart.map(i=>{const p=products.find(x=>x.id===i.id);return p?{...p,quantity:i.quantity}:null}).filter(Boolean);const total=lines.reduce((s,p)=>s+p.price*p.quantity,0);show(`<h2>Shopping Cart / खरीदारी कार्ट</h2>${lines.length?lines.map(p=>`<div class="cart-line"><div><b>${esc(p.name)}</b><br>${money(p.price)} × <button onclick="changeQty(${p.id},-1)">−</button> ${p.quantity} <button onclick="changeQty(${p.id},1)">+</button></div><b>${money(p.price*p.quantity)}</b></div>`).join(""):`<p>Your cart is empty.</p>`}<h3>Subtotal: ${money(total)}</h3><p class="muted">Shipping ₹49 below ₹499. Free shipping above ₹499.</p>${lines.length?'<button class="primary" onclick="checkoutForm()">Proceed to Checkout</button>':""}`)}
