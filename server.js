@@ -45,6 +45,11 @@ CREATE TABLE IF NOT EXISTS order_items (
  FOREIGN KEY(order_id) REFERENCES orders(id), FOREIGN KEY(product_id) REFERENCES products(id)
 );
 `);
+// Add external shopping link column
+const productColumns = db.prepare("PRAGMA table_info(products)").all();
+if (!productColumns.some(c => c.name === "buy_url")) {
+  db.exec("ALTER TABLE products ADD COLUMN buy_url TEXT DEFAULT ''");
+}
 const count = db.prepare("SELECT COUNT(*) n FROM categories").get().n;
 if (!count) {
   const ins = db.prepare("INSERT INTO categories(name,slug) VALUES(?,?)");
