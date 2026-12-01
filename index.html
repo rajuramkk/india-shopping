@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>India Shopping</title><link rel="stylesheet" href="/style.css"></head>
+<body>
+<header class="top"><a class="brand" href="/">India<span>Shopping</span></a><form id="searchForm" class="search"><input id="search" placeholder="Search products, brands and more..."><button>⌕</button></form><nav><button id="accountBtn" class="plain">♙ <span data-en="Account" data-hi="खाता">Account</span></button><button id="cartBtn" class="plain">🛒 Cart <b id="cartCount">0</b></button><select id="language" aria-label="Language"><option value="en">EN</option><option value="hi">हिंदी</option></select></nav></header>
+<div class="nav" id="categories"></div>
+<main>
+<section class="hero"><div><small>NEW ARRIVALS</small><h1 data-en="Shop smarter. Live better." data-hi="समझदारी से खरीदें, बेहतर जीवन जिएं।">Shop smarter. Live better.</h1><p data-en="Great products, great prices, delivered to your door." data-hi="बेहतरीन प्रोडक्ट, शानदार कीमत और आपके दरवाजे तक डिलीवरी।">Great products, great prices, delivered to your door.</p><a class="btn" href="#featured">Shop Now →</a></div><div class="hero-art">🛍️</div></section>
+<section class="category-strip"><h2 data-en="Shop by Category" data-hi="कैटेगरी के अनुसार खरीदें">Shop by Category</h2><div id="categoryTiles" class="tiles"></div></section>
+<section id="featured"><div class="section-head"><h2 data-en="Featured Products" data-hi="चुनिंदा प्रोडक्ट">Featured Products</h2><button class="link" id="allProducts">View All →</button></div><div id="products" class="products"></div></section>
+<section class="promo-grid"><div class="promo peach"><small>LIMITED TIME OFFER</small><h2>Up to 50% Off</h2><p>On selected collections</p><a href="#products">Shop Now →</a></div><div class="promo blue"><small>BEST DEALS</small><h2>Everyday Essentials</h2><p>Great value for your home</p><a href="#products">Explore →</a></div></section>
+<section class="benefits"><div>🚚 <b>Free Shipping</b><small>On orders above ₹499</small></div><div>🛡️ <b>Secure Payment</b><small>Safe checkout</small></div><div>📦 <b>Easy Returns</b><small>7-day return policy*</small></div><div>🎧 <b>Customer Support</b><small>We're here to help</small></div></section>
+<section class="newsletter"><div><h2>✉ Get the Latest Updates</h2><p>Offers, new arrivals and more.</p></div><form id="newsletter"><input type="email" placeholder="Enter your email address" required><button class="btn">Subscribe</button></form></section>
+</main>
+<footer><div><h2>India Shopping</h2><p>Your one-stop shop for everything you need.</p></div><div><b>Shop</b><a href="#products">All Products</a><a href="#featured">Featured</a><a href="#products">Offers</a></div><div><b>Customer Service</b><a href="mailto:support@indiashopping.example">Contact Us</a><a href="#">Shipping Policy</a><a href="#">Returns & Refunds</a></div><div><b>Company</b><a href="#">About Us</a><a href="#">Privacy Policy</a><a href="#">Terms & Conditions</a></div><div><b>Payments</b><p>UPI · Cards · Net Banking · COD</p></div></footer>
+<div id="modal" class="modal hidden"><div class="modal-card"><button class="close" id="closeModal">×</button><div id="modalContent"></div></div></div>
+<div id="toast" class="toast"></div>
+<script src="/app.js"></script>
+</body></html>
