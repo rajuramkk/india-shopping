@@ -115,7 +115,28 @@ app.post("/api/login",async(req,res)=>{
 });
 app.post("/api/logout",(req,res)=>req.session.destroy(()=>res.json({ok:true})));
 app.get("/api/me",(req,res)=>res.json({user:safeUser(req.session.user)}));
+app.put("/api/profile", auth, (req, res) => {
+  const name = String(req.body.name || "").trim();
+  const phone = String(req.body.phone || "").trim();
 
+  if (name.length < 2) {
+    return res.status(400).json({ error: "Please enter your name" });
+  }
+
+  if (phone && !/^[0-9+\-\s]{10,15}$/.test(phone)) {
+    return res.status(400).json({ error: "Enter a valid phone number" });
+  }
+
+  db.prepare("UPDATE users SET name=?, phone=? WHERE id=?")
+    .run(name, phone, req.session.user.id);
+
+  const user = safeUser(
+    db.prepare("SELECT * FROM users WHERE id=?").get(req.session.user.id)
+  );
+
+  req.session.user = user;
+  res.json({ user });
+});
 function makeOrder(body,userId,method,razorpayOrderId=null){
  const {items,customer}=body;
  if(!Array.isArray(items)||!items.length) throw new Error("Your cart is empty");
