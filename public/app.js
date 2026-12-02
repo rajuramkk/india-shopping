@@ -53,13 +53,13 @@ function productForm(p={}) {
     </select>
 
     <label>Selling price</label>
-    <input id="pp" type="number" min="0" value="${p.price||0}">
+    <input id="pp" type="number" value="${p.price||0}">
 
     <label>MRP</label>
-    <input id="pm" type="number" min="0" value="${p.mrp||0}">
+    <input id="pm" type="number" value="${p.mrp||0}">
 
     <label>Stock</label>
-    <input id="ps" type="number" min="0" value="${p.stock||0}">
+    <input id="ps" type="number" value="${p.stock||0}">
 
     <label>Product Image URL</label>
     <input id="pi" value="${esc(p.image||"")}">
