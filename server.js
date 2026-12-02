@@ -177,16 +177,55 @@ app.get("/api/admin/stats",admin,(req,res)=>{
  res.json({sales:sales.total,orders:sales.orders,customers,products});
 });
 app.get("/api/admin/products",admin,(req,res)=>res.json(db.prepare("SELECT p.*,c.name category FROM products p LEFT JOIN categories c ON c.id=p.category_id ORDER BY p.id DESC").all()));
-app.post("/api/admin/products",admin,(req,res)=>{
- const p=req.body;
- if(!p.name||Number(p.price)<0)return res.status(400).json({error:"Product name and valid price are required"});
- const r=db.prepare("INSERT INTO products(name,description,category_id,price,mrp,stock,image,buy_url,featured,active) VALUES(?,?,?,?,?,?,?,?,1)")
- .run(p.name,p.description||"",p.category_id||null,Number(p.price),Number(p.mrp)||Number(p.price),Number(p.stock)||0,p.image||"",p.buy_url||"",p.featured?1:0);
- res.json({id:r.lastInsertRowid});
+app.post("/api/admin/products", admin, (req, res) => {
+  const p = req.body;
+
+  if (!p.name || Number(p.price) < 0) {
+    return res.status(400).json({error:"Product name and valid price are required"});
+  }
+
+  const r = db.prepare(`
+    INSERT INTO products
+    (name,description,category_id,price,mrp,stock,image,buy_url,featured,active)
+    VALUES(?,?,?,?,?,?,?,?,?,1)
+  `).run(
+    p.name,
+    p.description || "",
+    p.category_id || null,
+    Number(p.price),
+    Number(p.mrp) || Number(p.price),
+    Number(p.stock) || 0,
+    p.image || "",
+    p.buy_url || "",
+    p.featured ? 1 : 0
+  );
+
+  res.json({id:r.lastInsertRowid});
 });
-app.put("/api/admin/products/:id",admin,(req,res)=>{
- const p=req.body;db.prepare("UPDATE products SET name=?,description=?,category_id=?,price=?,mrp=?,stock=?,image=?,featured=?,active=? WHERE id=?")
- .run(p.name,p.description||"",p.category_id||null,Number(p.price),Number(p.mrp)||Number(p.price),Number(p.stock)||0,p.image||"",p.featured?1:0,p.active===false?0:1,req.params.id);res.json({ok:true});
+
+app.put("/api/admin/products/:id", admin, (req, res) => {
+  const p = req.body;
+
+  db.prepare(`
+    UPDATE products SET
+    name=?,description=?,category_id=?,price=?,mrp=?,
+    stock=?,image=?,buy_url=?,featured=?,active=?
+    WHERE id=?
+  `).run(
+    p.name,
+    p.description || "",
+    p.category_id || null,
+    Number(p.price),
+    Number(p.mrp) || Number(p.price),
+    Number(p.stock) || 0,
+    p.image || "",
+    p.buy_url || "",
+    p.featured ? 1 : 0,
+    p.active === false ? 0 : 1,
+    req.params.id
+  );
+
+  res.json({ok:true});
 });
 app.delete("/api/admin/products/:id",admin,(req,res)=>{db.prepare("UPDATE products SET active=0 WHERE id=?").run(req.params.id);res.json({ok:true});});
 app.get("/api/admin/orders",admin,(req,res)=>res.json(db.prepare("SELECT * FROM orders ORDER BY id DESC").all()));
