@@ -33,9 +33,46 @@ async function onlinePay(customer,items){if(!config.razorpayEnabled)throw Error(
 async function myOrders(){try{const orders=await api("/api/orders");$("#accountContent").innerHTML=`<h3>My orders</h3>${orders.length?orders.map(o=>`<div class="cart-line"><div><b>Order #${o.id}</b><br><span class="muted">${new Date(o.created_at+"Z").toLocaleString()}</span><br>${esc(o.order_status)} · ${esc(o.payment_status)}</div><b>${money(o.total)}</b></div>`).join(""):`<div class="empty-state"><strong>No orders yet</strong>Your placed orders will appear here.</div>`}`}catch(e){toast(e.message)}}
 async function adminPanel(){try{const s=await api("/api/admin/stats");show(`<h2>Store dashboard</h2><div class="stat-grid"><div class="stat">Total sales<b>${money(s.sales)}</b></div><div class="stat">Orders<b>${s.orders}</b></div><div class="stat">Customers<b>${s.customers}</b></div><div class="stat">Products<b>${s.products}</b></div></div><div class="admin-layout"><div class="admin-tabs"><button onclick="adminProducts()">Products</button><button onclick="adminOrders()">Orders</button><button onclick="adminCategories()">Categories</button><button onclick="adminSettingsInfo()">Store settings</button></div><div id="adminContent"><p class="muted">Choose a management section.</p></div></div>`)}catch(e){toast(e.message)}}
 async function adminProducts(){try{const [ps,cs]=await Promise.all([api("/api/admin/products"),api("/api/admin/categories")]);window.adminProductCache=ps;window.adminCategoryCache=cs;$("#adminContent").innerHTML=`<h3>Manage products</h3><button class="primary" onclick="productForm()">+ Add product</button><div class="table-wrap"><table class="table"><tr><th>Product</th><th>Price</th><th>Stock</th><th>Action</th></tr>${ps.map(p=>`<tr><td>${esc(p.name)}</td><td>${money(p.price)}</td><td>${p.stock}</td><td><button onclick="editProduct(${p.id})">Edit</button> <button onclick="deleteProduct(${p.id})">Delete</button></td></tr>`).join("")}</table></div><div id="productEditor"></div>`}catch(e){toast(e.message)}}
-function productForm(p={}){$("#productEditor").innerHTML=`<h3>${p.id?"Edit":"Add"} product</h3><label>Product name</label><input id="pn" value="${esc(p.name||"")}"><label>Description</label><textarea id="pd">${esc(p.description||"")}</textarea><label>Category</label><select id="pc">${(window.adminCategoryCache||[]).map(c=>`<option value="${c.id}" ${p.category_id===c.id?"selected":""}>${esc(c.name)}</option>`).join("")}</select><div class="form-grid"><div><label>Selling price</label><input id="pp" type="number" min="0" value="${p.price||0}"></div><div><label>MRP</label><input id="pm" type="number" min="0" value="${p.mrp||0}"></div><div><label>Stock</label><input id="ps" type="number" min="0" value="${p.stock||0}"></div><div><label>Image URL</label><input id="pi" value="${esc(p.image||"")}"></div></div><label><input id="pf" type="checkbox" ${p.featured?"checked":""} style="width:auto"> Featured product</label><button class="primary" onclick="saveProduct(${p.id||0})">Save product</button>`}
+function productForm(p={}) {
+  $("#productEditor").innerHTML = `
+    DIL2 <h3>${p.id?"Edit":"Add"} product</h3><label>Product name</label><input id="pn" value="${esc(p.name||"")}"><label>Description</label><textarea id="pd">${esc(p.description||"")}</textarea><label>Category</label><select id="pc">${(window.adminCategoryCache||[]).map(c=>`<option value="${c.id}" ${p.category_id===c.id?"selected":""}>${esc(c.name)}</option>`).join("")}</select><div class="form-grid"><div><label>Selling price</label><input id="pp" type="number" min="0" value="${p.price||0}"></div><div><label>MRP</label><input id="pm" type="number" min="0" value="${p.mrp||0}"></div><div><label>Stock</label><input id="ps" type="number" min="0" value="${p.stock||0}"></div><div><label>Image URL</label><input id="pi" value="${esc(p.image||"")}"></div></div><label><input id="pf" type="checkbox" ${p.featured?"checked":""} style="width:auto"> Featured product</label><button class="primary" onclick="saveProduct(${p.id||0})">Save product</button>`}
 function editProduct(id){const p=(window.adminProductCache||[]).find(x=>x.id===id);if(p)productForm(p)}
-async function saveProduct(id){const p={name:$("#pn").value.trim(),description:$("#pd").value,category_id:Number($("#pc").value),price:Number($("#pp").value),mrp:Number($("#pm").value),stock:Number($("#ps").value),image:$("#pi").value.trim(),featured:$("#pf").checked};try{await api(id?"/api/admin/products/"+id:"/api/admin/products",{method:id?"PUT":"POST",body:JSON.stringify(p)});toast("Product saved");adminProducts()}catch(e){toast(e.message)}}
+async function saveProduct(id) {
+  const p = {
+    name: $("#pn").value.trim(),
+    description: $("#pd").value,
+    category_id: Number($("#pc").value),
+    price: Number($("#pp").value),
+    mrp: Number($("#pm").value),
+    stock: Number($("#ps").value),
+    image: $("#pi").value.trim(),
+    buy_url: $("#pb").value.trim(),
+    featured: $("#pf").checked
+  };
+
+  if (!p.name || !p.image || p.price < 0) {
+    return toast("Product name, image and price are required");
+  }
+
+  if (p.buy_url && !/^https?:\/\//i.test(p.buy_url)) {
+    return toast("Please enter a valid website link");
+  }
+
+  try {
+    await api(
+      id ? "/api/admin/products/" + id : "/api/admin/products",
+      {
+        method: id ? "PUT" : "POST",
+        body: JSON.stringify(p)
+      }
+    );
+
+    toast("Product saved successfully");
+    adminProducts();
+  } catch(e) {
+    toast(e.message);
+  }
+}
 async function deleteProduct(id){if(!confirm("Delete this product?"))return;try{await api("/api/admin/products/"+id,{method:"DELETE"});toast("Product removed");adminProducts()}catch(e){toast(e.message)}}
 async function adminOrders(){try{const os=await api("/api/admin/orders");$("#adminContent").innerHTML=`<h3>Manage orders</h3><div class="table-wrap"><table class="table"><tr><th>Order</th><th>Customer</th><th>Total</th><th>Status</th><th>Update</th></tr>${os.map(o=>`<tr><td>#${o.id}</td><td>${esc(o.customer_name)}<br>${esc(o.phone)}</td><td>${money(o.total)}</td><td>${esc(o.order_status)}</td><td><select onchange="updateOrder(${o.id},this.value)">${["Placed","Confirmed","Packed","Shipped","Delivered","Cancelled"].map(s=>`<option ${o.order_status===s?"selected":""}>${s}</option>`).join("")}</select></td></tr>`).join("")}</table></div>`}catch(e){toast(e.message)}}
 async function updateOrder(id,status){try{await api("/api/admin/orders/"+id,{method:"PATCH",body:JSON.stringify({status})});toast("Order status updated")}catch(e){toast(e.message)}}
