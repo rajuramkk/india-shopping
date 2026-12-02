@@ -203,8 +203,8 @@ app.post("/api/admin/products", admin, (req, res) => {
   res.json({id:r.lastInsertRowid});
 });
 
-app.put("/api/admin/products/:id", admin, (req, res) => {
-  const p = req.body;
+app.put("/api/admin/products/:id",admin,(req,res)=>{
+  const p=req.body;
 
   db.prepare(`
     UPDATE products SET
@@ -213,15 +213,15 @@ app.put("/api/admin/products/:id", admin, (req, res) => {
     WHERE id=?
   `).run(
     p.name,
-    p.description || "",
-    p.category_id || null,
+    p.description||"",
+    p.category_id||null,
     Number(p.price),
-    Number(p.mrp) || Number(p.price),
-    Number(p.stock) || 0,
-    p.image || "",
-    p.buy_url || "",
-    p.featured ? 1 : 0,
-    p.active === false ? 0 : 1,
+    Number(p.mrp)||Number(p.price),
+    Number(p.stock)||0,
+    p.image||"",
+    p.buy_url||"",
+    p.featured?1:0,
+    p.active===false?0:1,
     req.params.id
   );
 
