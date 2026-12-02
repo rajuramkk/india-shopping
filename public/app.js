@@ -19,7 +19,49 @@ function registerForm(){$("#accountContent").innerHTML=`<h3>Create your account<
 async function login(){try{const d=await api("/api/login",{method:"POST",body:JSON.stringify({email:$("#em").value.trim(),password:$("#pw").value})});config.user=d.user;toast("Login successful");accountModal()}catch(e){toast(e.message)}}
 async function register(){try{const d=await api("/api/register",{method:"POST",body:JSON.stringify({name:$("#rn").value.trim(),email:$("#re").value.trim(),phone:$("#rp").value.trim(),password:$("#rpass").value})});config.user=d.user;toast("Account created successfully");accountModal()}catch(e){toast(e.message)}}
 async function logout(){try{await api("/api/logout",{method:"POST"});config.user=null;toast("Logged out");accountModal()}catch(e){toast(e.message)}}
-function profileView(){const u=config.user||{};$("#accountContent").innerHTML=`<h3>Profile details</h3><div class="form-grid"><div><label>Name</label><input value="${esc(u.name)}" disabled></div><div><label>Email</label><input value="${esc(u.email)}" disabled></div><div><label>Mobile</label><input value="${esc(u.phone||"Not added")}" disabled></div><div><label>Account type</label><input value="${esc(u.role==="admin"?"Administrator":"Customer")}" disabled></div></div><p class="muted">Your account details are shown here. Profile editing will be enabled after the matching server-side update API is added.</p>`}
+function profileView() {
+  const u = config.user || {};
+
+  $("#accountContent").innerHTML = `
+    <h3>My Profile / मेरी जानकारी</h3>
+
+    <label>Full Name / पूरा नाम</label>
+    <input id="profileName" value="${esc(u.name || "")}">
+
+    <label>Email / ईमेल</label>
+    <input value="${esc(u.email || "")}" disabled>
+
+    <label>Mobile Number / मोबाइल नंबर</label>
+    <input id="profilePhone" type="tel"
+      value="${esc(u.phone || "")}"
+      placeholder="Enter mobile number">
+
+    <label>Account Type</label>
+    <input value="${esc(u.role === "admin" ? "Administrator" : "Customer")}" disabled>
+
+    <button class="primary" onclick="saveProfile()">
+      Save Profile / जानकारी सेव करें
+    </button>
+  `;
+}
+
+async function saveProfile() {
+  const name = $("#profileName").value.trim();
+  const phone = $("#profilePhone").value.trim();
+
+  try {
+    const d = await api("/api/profile", {
+      method: "PUT",
+      body: JSON.stringify({ name, phone })
+    });
+
+    config.user = d.user;
+    toast("Profile updated successfully");
+    accountModal();
+  } catch (e) {
+    toast(e.message);
+  }
+}
 function addCart(id){const p=products.find(x=>Number(x.id)===Number(id));if(!p||p.stock<1)return toast("Product is unavailable");const old=cart.find(x=>Number(x.id)===Number(id));if(old)old.quantity=Math.min(99,old.quantity+1);else cart.push({id:Number(id),quantity:1});saveCart();toast("Added to cart")}
 function buyNow(id){addCart(id);cartModal()}
 function cartLines(){return cart.map(i=>{const p=products.find(x=>Number(x.id)===Number(i.id));return p?{...p,quantity:Number(i.quantity)}:null}).filter(Boolean)}
@@ -35,46 +77,46 @@ async function adminPanel(){try{const s=await api("/api/admin/stats");show(`<h2>
 async function adminProducts(){try{const [ps,cs]=await Promise.all([api("/api/admin/products"),api("/api/admin/categories")]);window.adminProductCache=ps;window.adminCategoryCache=cs;$("#adminContent").innerHTML=`<h3>Manage products</h3><button class="primary" onclick="productForm()">+ Add product</button><div class="table-wrap"><table class="table"><tr><th>Product</th><th>Price</th><th>Stock</th><th>Action</th></tr>${ps.map(p=>`<tr><td>${esc(p.name)}</td><td>${money(p.price)}</td><td>${p.stock}</td><td><button onclick="editProduct(${p.id})">Edit</button> <button onclick="deleteProduct(${p.id})">Delete</button></td></tr>`).join("")}</table></div><div id="productEditor"></div>`}catch(e){toast(e.message)}}
 function productForm(p={}) {
   $("#productEditor").innerHTML = `
-    <h3>${p.id ? "Edit" : "Add"} product</h3>
+    <h3>${p.id ? "Edit" : "Add"} Product</h3>
 
-    <label>Product name</label>
-    <input id="pn" value="${esc(p.name||"")}">
+    <label>Product Name</label>
+    <input id="pn" value="${esc(p.name || "")}">
 
     <label>Description</label>
-    <textarea id="pd">${esc(p.description||"")}</textarea>
+    <textarea id="pd">${esc(p.description || "")}</textarea>
 
     <label>Category</label>
     <select id="pc">
-      ${(window.adminCategoryCache||[]).map(c=>`
-        <option value="${c.id}" ${Number(p.category_id)===Number(c.id)?"selected":""}>
+      ${(window.adminCategoryCache || []).map(c => `
+        <option value="${c.id}" ${Number(p.category_id) === Number(c.id) ? "selected" : ""}>
           ${esc(c.name)}
         </option>
       `).join("")}
     </select>
 
-    <label>Selling price</label>
-    <input id="pp" type="number" value="${p.price||0}">
+    <label>Selling Price</label>
+    <input id="pp" type="number" min="0" value="${p.price || 0}">
 
     <label>MRP</label>
-    <input id="pm" type="number" value="${p.mrp||0}">
+    <input id="pm" type="number" min="0" value="${p.mrp || 0}">
 
     <label>Stock</label>
-    <input id="ps" type="number" value="${p.stock||0}">
+    <input id="ps" type="number" min="0" value="${p.stock || 0}">
 
     <label>Product Image URL</label>
-    <input id="pi" value="${esc(p.image||"")}">
+    <input id="pi" value="${esc(p.image || "")}">
 
     <label>Amazon / Flipkart Buy Link</label>
-    <input id="pb" type="url" value="${esc(p.buy_url||"")}"
+    <input id="pb" type="url" value="${esc(p.buy_url || "")}"
       placeholder="https://www.amazon.in/...">
 
     <label>
-      <input id="pf" type="checkbox" ${p.featured?"checked":""}>
-      Featured product
+      <input id="pf" type="checkbox" ${p.featured ? "checked" : ""}>
+      Featured Product
     </label>
 
-    <button class="primary" onclick="saveProduct(${p.id||0})">
-      Save product
+    <button class="primary" onclick="saveProduct(${p.id || 0})">
+      Save Product
     </button>
   `;
 }
